@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>校園車輛停車調查表</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #86efac;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --error: #dc2626;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 12px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-highlight {
+      border: 1.5px solid var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    }
+
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .req { color: var(--error); margin-left: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    h1 { margin: 4px 0 8px; font-size: 22px; font-weight: 800; color: var(--text); }
+    h2 { margin: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .notice-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .notice-warning {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .notice-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .notice-info {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-weight: 500;
+    }
+
+    .notice-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .grid-units {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      body { padding: 24px 16px 56px; }
+      .card { padding: 24px; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-units { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label.field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    label.sub-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="tel"]:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .help-text {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-submit {
+      padding: 15px 20px;
+      font-size: 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-dashed {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 2px dashed #93c5fd;
+    }
+
+    .btn-dashed:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .choice-btn {
+      padding: 12px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .choice-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+    }
+
+    .choice-soft {
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .choice-soft.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .mode-card {
+      padding: 14px 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-card .icon { font-size: 22px; }
+    .mode-card.active {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .vehicle-card {
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .vehicle-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .vehicle-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn-remove {
+      background: transparent;
+      border: none;
+      color: var(--error);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .verify-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .multi-option-btn {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .multi-option-btn.active {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .multi-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .multi-check-item.checked {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .check-box-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .multi-check-item.checked .check-box-icon {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      margin-top: 18px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover { color: var(--primary); text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      margin: 12px 0 18px;
+      max-height: 50vh;
+      overflow-y: auto;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 抬頭卡片 -->
+    <div class="card">
+      <div class="header-meta">
+        <span class="badge" id="termBadge">📅 載入調查期別中...</span>
+        <span class="muted">總務處製表</span>
+      </div>
+      <h1>校園車輛停車調查表</h1>
+      <div class="muted" style="margin:0; line-height:1.75;">
+        <div>(1) 請本校教職員工依本學期實際停放情形填寫。</div>
+        <div>(2) 填過同仁可使用下方「查詢上學年資料」快速帶入上學年資料。</div>
+        <div>(3) 未填過資料同仁請直接由「1. 教職員工基本資料」開始填寫。</div>
+      </div>
+    </div>
+
+    <!-- 查詢上學年資料並帶入（選用） -->
+    <section class="card card-highlight">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <h2 style="color:var(--primary);">🔍 查詢上學年資料並帶入（選用）</h2>
+        <span class="muted" style="white-space:nowrap; flex-shrink:0;">舊同仁快速複查</span>
+      </div>
+
+      <div class="notice-box notice-warning" id="lookupHintText">
+        💡 請填入<strong>上學年</strong>輸入的姓名與手機號碼查詢。如有<strong>改名或更換手機門號</strong>，請先在此輸入「舊姓名／舊手機」帶入原資料，再於下方基本資料區修正為新資料即可！
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div>
+          <label for="lookupName" class="sub-label">姓名</label>
+          <input id="lookupName" type="text" placeholder="請輸入上學年填報的姓名" autocomplete="name" />
+        </div>
+        <div>
+          <label for="lookupPhone" class="sub-label">手機號碼（例如：0912345678，勿加-）</label>
+          <input id="lookupPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="請輸入上學年填報的手機號碼" oninput="formatPhoneInput(this)" />
+        </div>
+      </div>
+
+      <button id="btnLookup" type="button" class="btn btn-primary" onclick="lookupPreviousRecord()">
+        <span>🔍</span>
+        <span>查詢上學年資料並帶入</span>
+      </button>
+    </section>
+
+    <!-- 查詢結果通知列 -->
+    <div id="lookupBanner" class="notice-box hidden"></div>
+
+    <!-- 區塊一：基本資料與查核 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="step-dot">1</span>
+        <h2>教職員工基本資料（查核與登記）</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inputName" class="field-label">姓名（查核／更新）<span class="req">*</span></label>
+          <input id="inputName" type="text" placeholder="請確認或輸入真實姓名" oninput="onIdentityInputChange()" />
+        </div>
+        <div class="field">
+          <label for="inputPhone" class="field-label">手機號碼（查核／更新）<span class="req">*</span></label>
+          <input id="inputPhone" type="tel" inputmode="numeric" maxlength="15" class="mono" placeholder="例如：0912345678（勿加「-」）" oninput="formatPhoneInput(this); onIdentityInputChange()" />
+        </div>
+      </div>
+
+      <!-- 姓名與手機查核確認區 -->
+      <div class="verify-box">
+        <div id="identityChangeNotice" class="notice-box notice-info hidden" style="margin-bottom:10px; padding:10px 12px;"></div>
+        <label class="checkbox-row">
+          <input id="chkIdentityVerified" type="checkbox" />
+          <span>我已查核上方<strong>「姓名」</strong>與<strong>「手機號碼」</strong>皆為最新且正確無誤<span class="req">*</span></span>
+        </label>
+      </div>
+
+      <!-- 所屬部別 -->
+      <div class="field" style="margin-top:18px;">
+        <label class="field-label">所屬部別<span class="req">*</span></label>
+        <div class="grid-3">
+          <button type="button" class="choice-btn" data-division="中學部" onclick="selectDivision('中學部')">中學部</button>
+          <button type="button" class="choice-btn" data-division="小學部" onclick="selectDivision('小學部')">小學部</button>
+          <button type="button" class="choice-btn" data-division="幼兒園" onclick="selectDivision('幼兒園')">幼兒園</button>
+        </div>
+      </div>
+
+      <!-- 中學部單位別（條件展開） -->
+      <div id="hsUnitSection" class="hidden" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border-soft);">
+        <label class="field-label">中學部單位別<span class="req">*</span></label>
+        <div class="notice-box notice-warning" style="margin-bottom:12px;">
+          💡 行政處室主任、組長、副組長、協行與職員請優先選所屬處室
+        </div>
+        <div id="hsUnitButtons" class="grid-units"></div>
+
+        <div id="otherUnitWrap" class="hidden" style="margin-top:12px;">
+          <label for="inputOtherUnit" class="sub-label">請填寫身分／單位說明<span class="req">*</span></label>
+          <input id="inputOtherUnit" type="text" placeholder="例如：實習老師、約聘人員" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊二：停放車輛登記 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="step-dot">2</span>
+        <h2>停放車輛登記</h2>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns:1fr 1fr; margin-bottom:16px;">
+        <button type="button" id="btnHasVehicle" class="mode-card active" onclick="setParkingMode('has')">
+          <span class="icon">🚗</span>
+          <span>有停放車輛</span>
+        </button>
+        <button type="button" id="btnNoVehicle" class="mode-card" onclick="setParkingMode('none')">
+          <span class="icon">🚶</span>
+          <span>無停放車輛</span>
+        </button>
+      </div>
+
+      <div id="noVehicleNotice" class="hidden notice-box notice-info" style="text-align:center; margin-bottom:0;">
+        <strong>已選擇「無停放車輛」</strong><br />
+        搭乘大眾運輸或步行到校者無需填寫車輛資料，直接點擊下方送出即可完成填報。
+      </div>
+
+      <div id="vehicleListSection">
+        <div id="vehicleCards"></div>
+        <button type="button" class="btn btn-dashed" onclick="addVehicle()">
+          <span style="font-size:18px;">＋</span>
+          <span>新增其他車輛</span>
+        </button>
+        <div class="help-text" style="text-align:center; margin-top:8px;">
+          ※ 若另有其他汽機車、公務車或單車會輪流或同時停放（含校內外），請點上方按鈕逐筆新增。
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊三：同時停放兩台以上（方式 B，僅校內車輛 >= 2 台顯示） -->
+    <section id="multiParkSection" class="card hidden">
+      <div class="section-title">
+        <span class="step-dot">3</span>
+        <h2>同時停放確認</h2>
+      </div>
+
+      <p style="margin:0 0 14px; font-weight:700; font-size:14.5px;">
+        您上述登記了 <span id="inCampusCountBadge" style="color:var(--primary);">2</span> 台<strong>停放校內</strong>的車輛，是否會有「兩台（含）以上」<u>同時</u>停放在校園內？<span class="req">*</span>
+      </p>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <button type="button" id="btnMultiNo" class="multi-option-btn" onclick="setMultiPark(false)">
+          <div style="font-weight:800; font-size:14px;">否，不同時停放</div>
+          <div class="muted" style="margin-top:4px;">輪流開／騎，同時間校內最多 1 台</div>
+        </button>
+        <button type="button" id="btnMultiYes" class="multi-option-btn" onclick="setMultiPark(true)">
+          <div style="font-weight:800; font-size:14px;">是，會同時停放兩台以上</div>
+          <div class="muted" style="margin-top:4px;">例如公務車與自用車、或汽車加單車</div>
+        </button>
+      </div>
+
+      <div id="multiSelectBox" class="hidden" style="padding-top:14px; border-top:1px solid var(--border-soft);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <span style="font-size:13px; font-weight:700;">請勾選會「同時停放於校園內」的車輛（至少 2 台）：</span>
+          <span id="multiCheckedCount" style="font-size:13px; font-weight:800; color:var(--primary); white-space:nowrap; flex-shrink:0;">已勾選 0 台</span>
+        </div>
+        <div id="multiCheckboxes"></div>
+      </div>
+    </section>
+
+    <!-- 錯誤提示 -->
+    <div id="errorBox" class="notice-box notice-error hidden"></div>
+
+    <!-- 送出按鈕 -->
+    <button id="submitBtn" type="button" class="btn btn-primary btn-submit" onclick="handleSubmit(false)">
+      確認送出調查表
+    </button>
+
+    <!-- 頁尾管理員入口 -->
+    <div class="footer">
+      <span>校園車輛停車調查系統</span>
+      <a id="adminLink" href="<?= appUrl ? appUrl + '?page=admin' : '?page=admin' ?>" target="_top">🔒 管理員後台</a>
+    </div>
+  </div>
+
+  <!-- 覆蓋確認視窗（未先查詢但同姓名同手機已存在時觸發） -->
+  <div id="overwriteModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2 style="margin-bottom:8px;">⚠️ 偵測到已有填報紀錄</h2>
+      <p id="overwriteMsg" class="muted" style="font-size:14px; line-height:1.6; margin:0 0 18px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('overwriteModal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="confirmOverwriteSubmit()">確定覆蓋更新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 送出成功回執視窗 -->
+  <div id="successModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2 style="color:var(--success); margin-bottom:6px;">✅ 調查表送出成功！</h2>
+      <p class="muted" style="margin:0;">感謝您的配合，您的資料已成功儲存至「<strong id="successTermName"></strong>」調查表。</p>
+      <div id="successSummary" class="summary-box"></div>
+      <button type="button" class="btn btn-primary" onclick="closeSuccessAndReset()">完成（清空表單）</button>
+    </div>
+  </div>
+
+  <script>
+    var HS_UNITS = [
+      '校長室', '教務處', '學務處', '總務處', '輔導室',
+      '圖書館', '導師', '專任教師', '兼任教師', '其他'
+    ];
+
+    var appConfig = {
+      activeTerm: '115 學年度',
+      prevTerm: '',
+      appUrl: '<?= appUrl ?>'
+    };
+
+    var state = {
+      isFromLookup: false,
+      loadedFromTerm: '',
+      originalName: '',
+      originalPhone: '',
+      division: '',
+      hsUnit: '',
+      parkingMode: 'has',
+      nextVehicleId: 2,
+      vehicles: [{ id: 1, type: '汽車', usage: '自用車', location: '校內', plate: '' }],
+      multiPark: null,
+      multiParkIds: []
+    };
+
+    function initPage() {
+      renderHsUnits();
+      renderVehicles();
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (res && res.ok) {
+              appConfig = res;
+              document.getElementById('termBadge').textContent = '📅 ' + res.activeTerm + ' 調查';
+              if (res.prevTerm) {
+                document.getElementById('lookupHintText').innerHTML =
+                  '💡 請填入<strong>上學年（' + escapeHtml(res.prevTerm) + '）</strong>輸入的姓名與手機號碼查詢。如有<strong>改名或更換手機門號</strong>，請先在此輸入「舊姓名／舊手機」帶入原資料，再於下方基本資料區修正為新資料即可！';
+              }
+              if (res.appUrl) {
+                document.getElementById('adminLink').href = res.appUrl + '?page=admin';
+              }
+              updateSubmitButtonLabel();
+            }
+          })
+          .withFailureHandler(function() {
+            document.getElementById('termBadge').textContent = '📅 校園停車調查';
+          })
+          .getPublicConfig();
+      } else {
+        document.getElementById('termBadge').textContent = '📅 ' + appConfig.activeTerm + ' 調查';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toHalfWidth(str) {
+      return String(str || '').replace(/[\uFF01-\uFF5E]/g, function(ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      });
+    }
+
+    function sanitizePhone(val) {
+      return toHalfWidth(val).replace(/[^0-9]/g, '').slice(0, 10);
+    }
+
+    function sanitizePlate(val) {
+      return toHalfWidth(val).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    }
+
+    function formatPhoneInput(el) {
+      el.value = sanitizePhone(el.value);
+    }
+
+    function renderHsUnits() {
+      var container = document.getElementById('hsUnitButtons');
+      container.innerHTML = HS_UNITS.map(function(u) {
+        return '<button type="button" class="choice-btn" style="padding:10px 6px; font-size:13.5px;" data-unit="' + u + '" onclick="selectHsUnit(\'' + u + '\')">' + u + '</button>';
+      }).join('');
+    }
+
+    function selectDivision(div) {
+      state.division = div;
+      document.querySelectorAll('[data-division]').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-division') === div);
+      });
+      var hsSec = document.getElementById('hsUnitSection');
+      if (div === '中學部') {
+        hsSec.classList.remove('hidden');
+      } else {
+        hsSec.classList.add('hidden');
+        state.hsUnit = '';
+        document.getElementById('otherUnitWrap').classList.add('hidden');
+        document.getElementById('inputOtherUnit').value = '';
+        updateHsUnitStyles();
+      }
+    }
+
+    function selectHsUnit(unit) {
+      state.hsUnit = unit;
+      updateHsUnitStyles();
+      var otherWrap = document.getElementById('otherUnitWrap');
+      if (unit === '其他') {
+        otherWrap.classList.remove('hidden');
+      } else {
+        otherWrap.classList.add('hidden');
+        document.getElementById('inputOtherUnit').value = '';
+      }
+    }
+
+    function updateHsUnitStyles() {
+      document.querySelectorAll('[data-unit]').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-unit') === state.hsUnit);
+      });
+    }
+
+    function setParkingMode(mode) {
+      state.parkingMode = mode;
+      document.getElementById('btnHasVehicle').classList.toggle('active', mode === 'has');
+      document.getElementById('btnNoVehicle').classList.toggle('active', mode === 'none');
+      if (mode === 'has') {
+        document.getElementById('vehicleListSection').classList.remove('hidden');
+        document.getElementById('noVehicleNotice').classList.add('hidden');
+        if (state.vehicles.length === 0) {
+          state.vehicles.push({ id: state.nextVehicleId++, type: '汽車', usage: '自用車', location: '校內', plate: '' });
+        }
+        renderVehicles();
+      } else {
+        document.getElementById('vehicleListSection').classList.add('hidden');
+        document.getElementById('noVehicleNotice').classList.remove('hidden');
+        document.getElementById('multiParkSection').classList.add('hidden');
+      }
+    }
+
+    function addVehicle() {
+      state.vehicles.push({
+        id: state.nextVehicleId++,
+        type: '機車',
+        usage: '',
+        location: '校內',
+        plate: ''
+      });
+      renderVehicles();
+    }
+
+    function removeVehicle(id) {
+      if (state.vehicles.length <= 1) return;
+      state.vehicles = state.vehicles.filter(function(v) { return v.id !== id; });
+      state.multiParkIds = state.multiParkIds.filter(function(vid) { return vid !== id; });
+      recheckMultiParkReset();
+      renderVehicles();
+    }
+
+    function updateVehicleType(id, type) {
+      var v = state.vehicles.find(function(item) { return item.id === id; });
+      if (!v) return;
+      v.type = type;
+      v.usage = (type === '汽車') ? (v.usage || '自用車') : '';
+      if (type === '單車') v.plate = '';
+      renderVehicles();
+    }
+
+    function updateVehicleUsage(id, usage) {
+      var v = state.vehicles.find(function(item) { return item.id === id; });
+      if (!v) return;
+      v.usage = usage;
+      renderVehicles();
+    }
+
+    function updateVehicleLocation(id, loc) {
+      var v = state.vehicles.find(function(item) { return item.id === id; });
+      if (!v) return;
+      v.location = loc;
+      if (loc === '校外') {
+        state.multiParkIds = state.multiParkIds.filter(function(vid) { return vid !== id; });
+      }
+      recheckMultiParkReset();
+      renderVehicles();
+    }
+
+    function updateVehiclePlate(id, val) {
+      var v = state.vehicles.find(function(item) { return item.id === id; });
+      if (!v) return;
+      v.plate = sanitizePlate(val);
+      renderMultiParkCheckboxes();
+    }
+
+    function recheckMultiParkReset() {
+      var inCampusCount = state.vehicles.filter(function(v) { return (v.location || '校內') === '校內'; }).length;
+      if (inCampusCount < 2) {
+        state.multiPark = null;
+        state.multiParkIds = [];
+      }
+    }
+
+    function formatVehicleLabel(v, idx) {
+      var locTag = '[' + (v.location || '校內') + ']';
+      if (v.type === '汽車') {
+        return '車輛 #' + (idx + 1) + '：' + locTag + ' 汽車（' + (v.usage || '自用車') + '）｜ ' + (v.plate || '（未填車號）');
+      }
+      if (v.type === '機車') {
+        return '車輛 #' + (idx + 1) + '：' + locTag + ' 機車 ｜ ' + (v.plate || '（未填車號）');
+      }
+      return '車輛 #' + (idx + 1) + '：' + locTag + ' 單車（免車號）';
+    }
+
+    function renderVehicles() {
+      var container = document.getElementById('vehicleCards');
+      container.innerHTML = state.vehicles.map(function(v, idx) {
+        var isCar = v.type === '汽車';
+        var isBike = v.type === '單車';
+        var loc = v.location || '校內';
+
+        var typeBtns = ['汽車', '機車', '單車'].map(function(t) {
+          var icon = t === '汽車' ? '🚗' : (t === '機車' ? '🛵' : '🚲');
+          return '<button type="button" class="choice-btn ' + (v.type === t ? 'active' : '') + '" style="padding:10px 6px; font-size:13.5px;" onclick="updateVehicleType(' + v.id + ',\'' + t + '\')">' + icon + ' ' + t + '</button>';
+        }).join('');
+
+        var locBtns = ['校內', '校外'].map(function(l) {
+          var label = l === '校內' ? '🏫 停放校內' : '🛣️ 停放校外';
+          return '<button type="button" class="choice-soft ' + (loc === l ? 'active' : '') + '" onclick="updateVehicleLocation(' + v.id + ',\'' + l + '\')">' + label + '</button>';
+        }).join('');
+
+        var usageHtml = isCar ? (
+          '<div style="margin-top:12px;">' +
+            '<label class="sub-label">汽車用途<span class="req">*</span></label>' +
+            '<div class="grid-2" style="grid-template-columns:1fr 1fr; gap:8px;">' +
+              ['自用車', '公務車'].map(function(u) {
+                var label = u === '公務車' ? '🏛️ 公務車' : '👤 自用車';
+                return '<button type="button" class="choice-soft ' + (v.usage === u ? 'active' : '') + '" onclick="updateVehicleUsage(' + v.id + ',\'' + u + '\')">' + label + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>'
+        ) : '';
+
+        var plateHtml = isBike
+          ? '<div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:#ffffff; border:1px solid var(--border-soft); font-size:13px; color:var(--muted);">🚲 單車不需填寫車號。</div>'
+          : '<div style="margin-top:12px;">' +
+              '<label class="sub-label">車號<span class="req">*</span></label>' +
+              '<input type="text" class="mono" style="text-transform:uppercase; background:#ffffff;" autocapitalize="characters" value="' + escapeHtml(v.plate) + '" ' +
+              'placeholder="' + (isCar ? '例如：ABC1234（勿加「-」）' : '例如：MNB5678（勿加「-」）') + '" ' +
+              'oninput="this.value = sanitizePlate(this.value); updateVehiclePlate(' + v.id + ', this.value)" />' +
+            '</div>';
+
+        return '<div class="vehicle-card">' +
+          '<div class="vehicle-card-head">' +
+            '<span class="vehicle-title">車輛 #' + (idx + 1) + '</span>' +
+            (state.vehicles.length > 1 ? '<button type="button" class="btn-remove" onclick="removeVehicle(' + v.id + ')">刪除這台</button>' : '') +
+          '</div>' +
+          '<div class="grid-3">' + typeBtns + '</div>' +
+          '<div style="margin-top:12px;">' +
+            '<label class="sub-label">停放位置<span class="req">*</span></label>' +
+            '<div class="grid-2" style="grid-template-columns:1fr 1fr; gap:8px;">' + locBtns + '</div>' +
+          '</div>' +
+          usageHtml +
+          plateHtml +
+        '</div>';
+      }).join('');
+
+      updateMultiParkVisibility();
+    }
+
+    function updateMultiParkVisibility() {
+      var sec = document.getElementById('multiParkSection');
+      var inCampus = state.vehicles.filter(function(v) { return (v.location || '校內') === '校內'; });
+      if (state.parkingMode === 'has' && inCampus.length >= 2) {
+        sec.classList.remove('hidden');
+        document.getElementById('inCampusCountBadge').textContent = inCampus.length;
+        updateMultiParkButtons();
+        renderMultiParkCheckboxes();
+      } else {
+        sec.classList.add('hidden');
+      }
+    }
+
+    function setMultiPark(val) {
+      state.multiPark = val;
+      if (!val) state.multiParkIds = [];
+      updateMultiParkButtons();
+      renderMultiParkCheckboxes();
+    }
+
+    function updateMultiParkButtons() {
+      document.getElementById('btnMultiNo').classList.toggle('active', state.multiPark === false);
+      document.getElementById('btnMultiYes').classList.toggle('active', state.multiPark === true);
+      document.getElementById('multiSelectBox').classList.toggle('hidden', state.multiPark !== true);
+    }
+
+    function toggleMultiVehicle(id) {
+      if (state.multiParkIds.indexOf(id) !== -1) {
+        state.multiParkIds = state.multiParkIds.filter(function(x) { return x !== id; });
+      } else {
+        state.multiParkIds.push(id);
+      }
+      renderMultiParkCheckboxes();
+    }
+
+    function renderMultiParkCheckboxes() {
+      if (state.multiPark !== true) return;
+      document.getElementById('multiCheckedCount').textContent = '已勾選 ' + state.multiParkIds.length + ' 台';
+      var container = document.getElementById('multiCheckboxes');
+      container.innerHTML = state.vehicles.map(function(v, idx) {
+        if ((v.location || '校內') !== '校內') return '';
+        var checked = state.multiParkIds.indexOf(v.id) !== -1;
+        return '<div class="multi-check-item ' + (checked ? 'checked' : '') + '" onclick="toggleMultiVehicle(' + v.id + ')">' +
+          '<span class="check-box-icon">' + (checked ? '✓' : '') + '</span>' +
+          '<span>' + escapeHtml(formatVehicleLabel(v, idx)) + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function onIdentityInputChange() {
+      var notice = document.getElementById('identityChangeNotice');
+      if (!state.isFromLookup || !state.originalPhone) {
+        notice.classList.add('hidden');
+        return;
+      }
+      var curName = document.getElementById('inputName').value.trim();
+      var curPhone = document.getElementById('inputPhone').value.trim();
+      var diffs = [];
+      if (curName !== state.originalName) diffs.push('姓名：' + state.originalName + ' → ' + (curName || '（未填）'));
+      if (curPhone !== state.originalPhone) diffs.push('手機：' + state.originalPhone + ' → ' + (curPhone || '（未填）'));
+
+      notice.classList.remove('hidden');
+      if (diffs.length > 0) {
+        notice.innerHTML = '✏️ 偵測到基本資料異動（' + escapeHtml(diffs.join('；')) + '）：送出後將僅更新「<strong>' + escapeHtml(appConfig.activeTerm) + '</strong>」新工作表，<strong>絕不動到舊學年工作表</strong>。';
+      } else {
+        notice.innerHTML = '📋 帶入來源：' + escapeHtml(state.loadedFromTerm) + '（原姓名：' + escapeHtml(state.originalName) + '／原手機：' + escapeHtml(state.originalPhone) + '）。若無異動請勾選下方查核確認即可。';
+      }
+    }
+
+    function showBanner(type, text) {
+      var el = document.getElementById('lookupBanner');
+      el.className = 'notice-box notice-' + type;
+      el.textContent = text;
+      el.classList.remove('hidden');
+    }
+
+    function updateSubmitButtonLabel() {
+      var btn = document.getElementById('submitBtn');
+      btn.textContent = state.isFromLookup
+        ? ('確認無誤並更新（寫入 ' + appConfig.activeTerm + '）')
+        : ('確認送出 ' + appConfig.activeTerm + ' 調查表');
+    }
+
+    function lookupPreviousRecord() {
+      var name = document.getElementById('lookupName').value.trim();
+      var phone = sanitizePhone(document.getElementById('lookupPhone').value);
+      document.getElementById('lookupPhone').value = phone;
+
+      if (!name || !/^09\d{8}$/.test(phone)) {
+        showBanner('warning', '請先在上方查詢區輸入上學年填報的「姓名」與「10 碼手機號碼（09 開頭）」。');
+        return;
+      }
+
+      var btn = document.getElementById('btnLookup');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>查詢中，請稍候...</span>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔍</span><span>查詢上學年資料並帶入</span>';
+          if (!res || !res.ok) {
+            showBanner('warning', (res && res.message) || '查詢失敗，請稍後再試。');
+            return;
+          }
+          if (!res.found) {
+            state.isFromLookup = false;
+            state.originalName = '';
+            state.originalPhone = '';
+            onIdentityInputChange();
+            updateSubmitButtonLabel();
+            showBanner('info', res.message);
+            return;
+          }
+
+          var rec = res.record;
+          state.isFromLookup = true;
+          state.loadedFromTerm = rec.term || res.sourceSheet;
+          state.originalName = rec.name;
+          state.originalPhone = rec.phone;
+
+          document.getElementById('inputName').value = rec.name;
+          document.getElementById('inputPhone').value = rec.phone;
+          document.getElementById('chkIdentityVerified').checked = false;
+
+          selectDivision(rec.division);
+          if (rec.division === '中學部') {
+            selectHsUnit(rec.unit);
+            document.getElementById('inputOtherUnit').value = rec.otherUnit || '';
+          }
+
+          state.vehicles = (rec.vehicles || []).map(function(v, idx) {
+            return {
+              id: idx + 1,
+              type: v.type || '汽車',
+              usage: v.usage || (v.type === '汽車' ? '自用車' : ''),
+              location: v.location || '校內',
+              plate: v.plate || ''
+            };
+          });
+          state.nextVehicleId = state.vehicles.length + 1;
+
+          var inCampusCount = state.vehicles.filter(function(v) { return v.location === '校內'; }).length;
+          if (rec.hasVehicle && inCampusCount >= 2) {
+            state.multiPark = Boolean(rec.multiPark);
+            state.multiParkIds = (rec.multiParkIndices || []).map(function(i) { return i + 1; });
+          } else {
+            state.multiPark = null;
+            state.multiParkIds = [];
+          }
+
+          setParkingMode(rec.hasVehicle ? 'has' : 'none');
+          onIdentityInputChange();
+          updateSubmitButtonLabel();
+
+          showBanner('success', '✅ 已帶入您先前於「' + state.loadedFromTerm + '」填報的資料！如有改名、換手機門號或換車，請直接於下方修改並勾選「已查核姓名與手機正確無誤」後送出。');
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔍</span><span>查詢上學年資料並帶入</span>';
+          showBanner('error', '查詢發生錯誤：' + (err && err.message ? err.message : '請檢查網路連線後重試'));
+        })
+        .lookupPreviousYearRecord(name, phone);
+    }
+
+    function buildValidatedPayload() {
+      var errors = [];
+      var name = document.getElementById('inputName').value.trim();
+      var phone = sanitizePhone(document.getElementById('inputPhone').value);
+      document.getElementById('inputPhone').value = phone;
+      var otherUnit = document.getElementById('inputOtherUnit').value.trim();
+      var verified = document.getElementById('chkIdentityVerified').checked;
+
+      if (!name) errors.push('請填寫姓名。');
+      if (!/^09\d{8}$/.test(phone)) errors.push('請輸入正確的 10 碼手機號碼（09 開頭）。');
+      if (!verified) errors.push('請勾選「我已查核上方姓名與手機號碼皆為最新且正確無誤」。');
+      if (!state.division) errors.push('請選擇所屬部別。');
+      if (state.division === '中學部' && !state.hsUnit) errors.push('請選擇中學部單位別。');
+      if (state.division === '中學部' && state.hsUnit === '其他' && !otherUnit) errors.push('選擇「其他」時請填寫身分／單位說明。');
+
+      var cleanVehicles = [];
+      var multiIndices = [];
+
+      if (state.parkingMode === 'has') {
+        state.vehicles.forEach(function(v, idx) {
+          if (v.type !== '單車' && !sanitizePlate(v.plate)) {
+            errors.push('車輛 #' + (idx + 1) + '（' + v.type + '）請填寫車號。');
+          }
+          cleanVehicles.push({
+            type: v.type,
+            usage: v.type === '汽車' ? (v.usage || '自用車') : '',
+            location: v.location || '校內',
+            plate: v.type === '單車' ? '' : sanitizePlate(v.plate)
+          });
+          if ((v.location || '校內') === '校內' && state.multiParkIds.indexOf(v.id) !== -1) {
+            multiIndices.push(idx);
+          }
+        });
+
+        var inCampusCount = cleanVehicles.filter(function(v) { return v.location === '校內'; }).length;
+        if (inCampusCount >= 2) {
+          if (state.multiPark === null) {
+            errors.push('請選擇是否會有兩台（含）以上停放校內的車輛同時停放於校園內。');
+          } else if (state.multiPark === true && multiIndices.length < 2) {
+            errors.push('選擇「會同時停放兩台以上」時，請至少勾選 2 台校內車輛。');
+          }
+        }
+      }
+
+      if (errors.length > 0) {
+        var box = document.getElementById('errorBox');
+        box.innerHTML = '<div>⚠️ 請修正以下欄位後再送出：</div>' + errors.map(function(e) { return '<div>• ' + escapeHtml(e) + '</div>'; }).join('');
+        box.classList.remove('hidden');
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return null;
+      }
+
+      document.getElementById('errorBox').classList.add('hidden');
+      return {
+        name: name,
+        phone: phone,
+        identityVerified: verified,
+        division: state.division,
+        unit: state.division === '中學部' ? state.hsUnit : '',
+        otherUnit: (state.division === '中學部' && state.hsUnit === '其他') ? otherUnit : '',
+        hasVehicle: state.parkingMode === 'has',
+        vehicles: cleanVehicles,
+        multiPark: state.multiPark === true,
+        multiParkIndices: state.multiPark === true ? multiIndices : [],
+        isFromLookup: state.isFromLookup,
+        originalName: state.originalName,
+        originalPhone: state.originalPhone
+      };
+    }
+
+    function handleSubmit(confirmOverwrite) {
+      var payload = buildValidatedPayload();
+      if (!payload) return;
+      payload.confirmOverwrite = Boolean(confirmOverwrite);
+
+      var btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>資料儲存中，請稍候...</span>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          updateSubmitButtonLabel();
+
+          if (!res || !res.ok) {
+            if (res && res.needConfirmOverwrite) {
+              document.getElementById('overwriteMsg').textContent = res.message;
+              document.getElementById('overwriteModal').classList.remove('hidden');
+              return;
+            }
+            var box = document.getElementById('errorBox');
+            box.textContent = '⚠️ ' + ((res && res.message) || '送出失敗，請稍後再試。');
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          renderSuccessModal(res);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          updateSubmitButtonLabel();
+          var box = document.getElementById('errorBox');
+          box.textContent = '⚠️ 系統連線錯誤：' + (err && err.message ? err.message : '請稍後再試');
+          box.classList.remove('hidden');
+        })
+        .submitSurvey(payload);
+    }
+
+    function confirmOverwriteSubmit() {
+      closeModal('overwriteModal');
+      handleSubmit(true);
+    }
+
+    function renderSuccessModal(res) {
+      var rec = res.record;
+      document.getElementById('successTermName').textContent = res.activeTerm;
+      var unitText = rec.division === '中學部'
+        ? (rec.division + ' — ' + rec.unit + (rec.unit === '其他' && rec.otherUnit ? '（' + rec.otherUnit + '）' : ''))
+        : rec.division;
+      var vehHtml = (!rec.hasVehicle || !rec.vehicles.length)
+        ? '無停放車輛'
+        : rec.vehicles.map(function(v, i) { return '<div>• ' + escapeHtml(formatVehicleLabel(v, i)) + '</div>'; }).join('');
+      var multiHtml = rec.multiPark
+        ? ('是（' + (rec.multiParkLabels || []).join('、') + '）')
+        : '否';
+
+      document.getElementById('successSummary').innerHTML =
+        '<div><strong>處理結果：</strong>' + escapeHtml(res.actionType) + '</div>' +
+        '<div><strong>姓名／手機：</strong>' + escapeHtml(rec.name) + ' ／ <span class="mono">' + escapeHtml(rec.phone) + '</span></div>' +
+        '<div><strong>部別／單位：</strong>' + escapeHtml(unitText) + '</div>' +
+        '<div style="margin-top:6px; padding-top:6px; border-top:1px solid var(--border-soft);"><strong>停放車輛明細：</strong>' + vehHtml + '</div>' +
+        '<div style="margin-top:6px; padding-top:6px; border-top:1px solid var(--border-soft);"><strong>校內同時停放 2 台以上：</strong>' + escapeHtml(multiHtml) + '</div>';
+
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeSuccessAndReset() {
+      closeModal('successModal');
+      document.getElementById('lookupName').value = '';
+      document.getElementById('lookupPhone').value = '';
+      document.getElementById('inputName').value = '';
+      document.getElementById('inputPhone').value = '';
+      document.getElementById('inputOtherUnit').value = '';
+      document.getElementById('chkIdentityVerified').checked = false;
+      document.getElementById('lookupBanner').classList.add('hidden');
+      document.getElementById('errorBox').classList.add('hidden');
+
+      state = {
+        isFromLookup: false,
+        loadedFromTerm: '',
+        originalName: '',
+        originalPhone: '',
+        division: '',
+        hsUnit: '',
+        parkingMode: 'has',
+        nextVehicleId: 2,
+        vehicles: [{ id: 1, type: '汽車', usage: '自用車', location: '校內', plate: '' }],
+        multiPark: null,
+        multiParkIds: []
+      };
+      onIdentityInputChange();
+      selectDivision('');
+      setParkingMode('has');
+      updateSubmitButtonLabel();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    initPage();
+  </script>
+</body>
+</html>
