@@ -26,10 +26,10 @@
       --error-bg: #fef2f2;
       --error-border: #fca5a5;
       --c1: #2563eb;
-      --c2: #0d9488;
+      --c2: #7c3aed;
       --c3: #16a34a;
       --c4: #d97706;
-      --c5: #7c3aed;
+      --c5: #0d9488;
       --c6: #64748b;
     }
 
@@ -701,7 +701,7 @@
 
           <div class="card">
             <h2 style="margin-bottom:4px;">關鍵結構佔比分析</h2>
-            <div class="muted" style="margin-bottom:16px;">停放位置、汽車用途與本期填答進度</div>
+            <div class="muted" style="margin-bottom:16px;">汽車校內外停放、通勤種類與本期填答進度</div>
             <div id="chartRatios"></div>
           </div>
         </div>
@@ -1498,37 +1498,70 @@
         '</div>';
       }).join('');
 
-      // 圖表 2：佔比條
-      var carPrivPct = m.carTotal ? Math.round(m.carPrivate / m.carTotal * 100) : 0;
-      var carOffPct = m.carTotal ? (100 - carPrivPct) : 0;
-      var totalLoc = m.inCampusTotal + m.offCampusTotal;
-      var inPct = totalLoc ? Math.round(m.inCampusTotal / totalLoc * 100) : 0;
-      var outPct = totalLoc ? (100 - inPct) : 0;
+      // 圖表 2：關鍵結構佔比分析
+      var totalCarLoc = m.carIn + m.carOff;
+      var carInPct = totalCarLoc ? Math.round(m.carIn / totalCarLoc * 100) : 0;
+      var carOutPct = totalCarLoc ? (100 - carInPct) : 0;
+
+      // 通勤種類（機車 vs. 汽車 vs. 單車 vs. 其他[無停放車輛]），以該視角之教職員人次計算
+      var cMoto = 0, cCar = 0, cBike = 0, cOther = 0;
+      scopedRecords.forEach(function(r) {
+        var vs = (r.vehicles || []).filter(function(v) {
+          return overviewLoc === 'ALL' || (v.location || '校內') === overviewLoc;
+        });
+        if (!r.hasVehicle || !r.vehicles || r.vehicles.length === 0) {
+          cOther++;
+          return;
+        }
+        var hasMoto = false, hasCar = false, hasBike = false;
+        vs.forEach(function(v) {
+          if (v.type === '機車') hasMoto = true;
+          else if (v.type === '汽車') hasCar = true;
+          else if (v.type === '單車') hasBike = true;
+        });
+        if (hasMoto) cMoto++;
+        if (hasCar) cCar++;
+        if (hasBike) cBike++;
+      });
+      var cTotal = cMoto + cCar + cBike + cOther;
+      var pMoto = cTotal ? Math.round(cMoto / cTotal * 100) : 0;
+      var pCar = cTotal ? Math.round(cCar / cTotal * 100) : 0;
+      var pBike = cTotal ? Math.round(cBike / cTotal * 100) : 0;
+      var pOther = cTotal ? Math.max(0, 100 - pMoto - pCar - pBike) : 0;
+
       var donePct = hasTarget ? pctTarget : (m.people ? Math.round(m.currentDone / m.people * 100) : 0);
 
       document.getElementById('chartRatios').innerHTML =
         '<div style="margin-bottom:16px;">' +
-          '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">' +
-            '<strong>' + scopeLabel + '停放位置：校內 vs. 校外</strong>' +
-            '<span class="muted">校內 ' + m.inCampusTotal + ' 台 (' + inPct + '%) ／ 校外 ' + m.offCampusTotal + ' 台 (' + outPct + '%)</span>' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; font-size:13px; margin-bottom:5px;">' +
+            '<strong>' + scopeLabel + '停放位置：汽車(校內) vs. 汽車(校外)</strong>' +
+            '<span class="muted">校內 ' + m.carIn + ' 台 (' + carInPct + '%) ／ 校外 ' + m.carOff + ' 台 (' + carOutPct + '%)</span>' +
           '</div>' +
           '<div class="bar-track" style="height:14px;">' +
-            '<div style="width:' + inPct + '%; background:var(--c2);"></div>' +
-            '<div style="width:' + outPct + '%; background:var(--c6);"></div>' +
+            '<div style="width:' + carInPct + '%; background:var(--c1);" title="汽車(校內) ' + m.carIn + '台"></div>' +
+            '<div style="width:' + carOutPct + '%; background:var(--c6);" title="汽車(校外) ' + m.carOff + '台"></div>' +
           '</div>' +
         '</div>' +
         '<div style="margin-bottom:16px;">' +
-          '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">' +
-            '<strong>' + scopeLabel + '汽車用途：自用車 vs. 公務車</strong>' +
-            '<span class="muted">自用 ' + m.carPrivate + ' 台 (' + carPrivPct + '%) ／ 公務 ' + m.carOfficial + ' 台 (' + carOffPct + '%)</span>' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; font-size:13px; margin-bottom:5px;">' +
+            '<strong>' + scopeLabel + '通勤種類：機車 vs. 汽車 vs. 單車 vs. 其他</strong>' +
+            '<span class="muted">機 ' + cMoto + ' (' + pMoto + '%)・汽 ' + cCar + ' (' + pCar + '%)・單 ' + cBike + ' (' + pBike + '%)・其他 ' + cOther + ' (' + pOther + '%)</span>' +
           '</div>' +
           '<div class="bar-track" style="height:14px;">' +
-            '<div style="width:' + carPrivPct + '%; background:var(--c1);"></div>' +
-            '<div style="width:' + carOffPct + '%; background:var(--c4);"></div>' +
+            '<div style="width:' + pMoto + '%; background:var(--c2);" title="機車 ' + cMoto + '人"></div>' +
+            '<div style="width:' + pCar + '%; background:var(--c1);" title="汽車 ' + cCar + '人"></div>' +
+            '<div style="width:' + pBike + '%; background:var(--c3);" title="單車 ' + cBike + '人"></div>' +
+            '<div style="width:' + pOther + '%; background:var(--c6);" title="其他(無停放車輛) ' + cOther + '人"></div>' +
+          '</div>' +
+          '<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; font-size:11.5px; color:var(--muted);">' +
+            '<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c2);margin-right:3px;"></span>機車</span>' +
+            '<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c1);margin-right:3px;"></span>汽車</span>' +
+            '<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c3);margin-right:3px;"></span>單車</span>' +
+            '<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c6);margin-right:3px;"></span>其他（無停放車輛）</span>' +
           '</div>' +
         '</div>' +
         '<div>' +
-          '<div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px;">' +
+          '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; font-size:13px; margin-bottom:5px;">' +
             '<strong>「' + escapeHtml(dash.viewingTerm) + '」' + scopeLabel + '填答進度</strong>' +
             '<span class="muted">' + (hasTarget ? ('已確認 ' + m.currentDone + ' / ' + scopedTarget + ' 人 (' + pctTarget + '%)') : ('已確認 ' + m.currentDone + ' 人（待確認 ' + m.outdated + ' 人）')) + '</span>' +
           '</div>' +

@@ -617,7 +617,7 @@
     <section class="card">
       <div class="section-title">
         <span class="step-dot">2</span>
-        <h2>停放車輛登記</h2>
+        <h2>停放車輛登記 <span style="font-size:13px; font-weight:600; color:var(--primary);">（停放校內或校外皆須填寫）</span></h2>
       </div>
 
       <div class="grid-2" style="grid-template-columns:1fr 1fr; margin-bottom:16px;">
@@ -746,26 +746,31 @@
       renderHsUnits();
       renderVehicles();
       if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(function(res) {
-            if (res && res.ok) {
-              appConfig = res;
-              document.getElementById('termBadge').textContent = '📅 ' + res.activeTerm + ' 調查';
-              if (res.prevTerm) {
-                document.getElementById('lookupHintText').innerHTML =
-                  '💡 請填入<strong>上學年（' + escapeHtml(res.prevTerm) + '）</strong>輸入的姓名與手機號碼查詢。如有<strong>改名或更換手機門號</strong>，請先在此輸入「舊姓名／舊手機」帶入原資料，再於下方基本資料區修正為新資料即可！';
+        document.getElementById('termBadge').textContent = '📅 ' + appConfig.activeTerm + ' 調查';
+        // 集會高併發平滑分散：0~1200ms 隨機延遲後再向快取確認最新期別，避免百人同毫秒擠壓
+        var jitterDelay = Math.floor(Math.random() * 1200);
+        setTimeout(function() {
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (res && res.ok) {
+                appConfig = res;
+                document.getElementById('termBadge').textContent = '📅 ' + res.activeTerm + ' 調查';
+                if (res.prevTerm) {
+                  document.getElementById('lookupHintText').innerHTML =
+                    '💡 請填入<strong>上學年（' + escapeHtml(res.prevTerm) + '）</strong>輸入的姓名與手機號碼查詢。如有<strong>改名或更換手機門號</strong>，請先在此輸入「舊姓名／舊手機」帶入原資料，再於下方基本資料區修正為新資料即可！';
+                }
+                // GitHub Pages 使用相對路徑 ./admin.html
+                updateSubmitButtonLabel();
               }
-              // GitHub Pages 使用相對路徑 ./admin.html
-              updateSubmitButtonLabel();
-            }
-          })
-          .withFailureHandler(function(err) {
-            document.getElementById('termBadge').textContent = '📅 校園停車調查';
-            if (err && err.message) {
-              showBanner('warning', '⚠️ 後端連線提示：' + err.message);
-            }
-          })
-          .getPublicConfig();
+            })
+            .withFailureHandler(function(err) {
+              document.getElementById('termBadge').textContent = '📅 ' + appConfig.activeTerm + ' 調查';
+              if (err && err.message && err.message.indexOf('config.js') !== -1) {
+                showBanner('warning', '⚠️ 後端連線提示：' + err.message);
+              }
+            })
+            .getPublicConfig();
+        }, jitterDelay);
       } else {
         document.getElementById('termBadge').textContent = '📅 ' + appConfig.activeTerm + ' 調查';
       }
