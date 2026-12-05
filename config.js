@@ -18,6 +18,8 @@ window.PARKING_CONFIG = {
 
 /**
  * 統一呼叫 Google Apps Script doPost JSON API
+ * 針對 150 人集會同時填寫：內建遇瞬時擁塞自動隨機退避重試（最多重試 3 次），
+ * 避免多人同秒點擊時跳出錯誤，確保送出穩定成功。
  */
 window.callGasApi = function(action, params) {
   var url = (window.PARKING_CONFIG && window.PARKING_CONFIG.GAS_API_URL)
@@ -28,37 +30,69 @@ window.callGasApi = function(action, params) {
     return Promise.reject(new Error('尚未設定 config.js 中的 GAS_API_URL，請填入您的 Google Apps Script 部署網址（結尾 /exec）。'));
   }
 
-  return fetch(url, {
-    method: 'POST',
-    mode: 'cors',
-    credentials: 'omit',
-    redirect: 'follow',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8'
-    },
-    body: JSON.stringify({
-      action: action,
-      params: params || {}
+  var maxRetries = 3;
+
+  function attempt(tryNum) {
+    return fetch(url, {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      redirect: 'follow',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        action: action,
+        params: params || {}
+      })
     })
-  })
-    .then(function(resp) {
-      if (!resp.ok) {
-        throw new Error('伺服器回應異常（HTTP ' + resp.status + '），請確認 GAS 部署權限設為「所有人」。');
-      }
-      return resp.text();
-    })
-    .then(function(text) {
-      var data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        throw new Error('後端未回傳有效資料，請確認 Code.gs 已更新至 v1.1.0 並建立新版本部署，且「誰可以存取」設為「所有人」。');
-      }
-      if (data && data.__error) {
-        throw new Error(data.__error);
-      }
-      return data;
-    });
+      .then(function(resp) {
+        if (resp.status === 429 || resp.status >= 500) {
+          var retryErr = new Error('目前同時連線人數較多（HTTP ' + resp.status + '），請稍後再試。');
+          retryErr.retryable = true;
+          throw retryErr;
+        }
+        if (!resp.ok) {
+          throw new Error('伺服器回應異常（HTTP ' + resp.status + '），請確認 GAS 部署權限設為「所有人」。');
+        }
+        return resp.text();
+      })
+      .then(function(text) {
+        var data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          // 瞬時超過 GAS 併發上限時 Google 可能回傳 HTML 擁塞頁，列為可自動重試
+          var parseErr = new Error('目前填寫人數較多，伺服器忙碌中，請稍候再試。');
+          parseErr.retryable = true;
+          throw parseErr;
+        }
+        if (data && data.__busy) {
+          var busyErr = new Error(data.message || '目前同時送出人數較多，請稍候再試。');
+          busyErr.retryable = true;
+          throw busyErr;
+        }
+        if (data && data.__error) {
+          throw new Error(data.__error);
+        }
+        return data;
+      })
+      .catch(function(err) {
+        var isNetworkErr = err && (err.name === 'TypeError' || err.retryable === true);
+        if (isNetworkErr && tryNum < maxRetries) {
+          var baseMs = 1200 * Math.pow(2, tryNum); // 1.2s, 2.4s, 4.8s
+          var jitterMs = Math.floor(Math.random() * 1200);
+          return new Promise(function(resolve) {
+            setTimeout(resolve, baseMs + jitterMs);
+          }).then(function() {
+            return attempt(tryNum + 1);
+          });
+        }
+        throw err;
+      });
+  }
+
+  return attempt(0);
 };
 
 /**
