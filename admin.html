@@ -709,8 +709,14 @@
         <!-- 中學部 12 單位分布 -->
         <div class="card">
           <h2 style="margin-bottom:4px;">中學部各單位停放車輛分布</h2>
-          <div class="muted" style="margin-bottom:16px;">涵蓋 11 個常設單位與「其他」（如實習老師、約聘人員）</div>
-          <div id="chartHsUnits" class="grid-2" style="gap:10px 24px;"></div>
+          <div class="muted" style="margin-bottom:16px;">涵蓋 11 個常設單位與「其他」（如實習老師、約聘人員），以色塊區分各車種台數</div>
+          <div id="chartHsUnits" class="grid-2" style="gap:12px 24px;"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft); font-size:12px; color:var(--muted);">
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c1);margin-right:4px;"></span>汽車(自用)</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c4);margin-right:4px;"></span>汽車(公務)</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c2);margin-right:4px;"></span>機車</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c3);margin-right:4px;"></span>單車</span>
+          </div>
         </div>
 
         <!-- 統計總表 -->
@@ -1570,7 +1576,7 @@
           '</div>' +
         '</div>';
 
-      // 圖表 3：中學部 10 單位分布
+      // 圖表 3：中學部 12 單位分布（四色堆疊色塊）
       var hsUnitStats = HS_UNITS.map(function(u) {
         var s = countMetrics(dash.records.filter(function(r) { return r.division === '中學部' && r.unit === u; }), overviewLoc);
         s.name = u;
@@ -1586,8 +1592,11 @@
         if (u.bike) detail.push('單' + u.bike);
         return '<div style="display:flex; align-items:center; gap:10px; font-size:13px;">' +
           '<span style="width:68px; font-weight:700; flex-shrink:0;">' + u.name + '</span>' +
-          '<div class="bar-track" style="flex:1; height:14px; border-radius:6px;">' +
-            '<div style="width:' + (u.totalVehicles / maxHs * 100) + '%; background:var(--c1); border-radius:6px;"></div>' +
+          '<div class="bar-track" style="flex:1; height:20px; border-radius:6px;">' +
+            (u.carPrivate ? '<div class="bar-seg" style="width:' + (u.carPrivate / maxHs * 100) + '%; background:var(--c1);" title="汽車(自用) ' + u.carPrivate + '台">' + u.carPrivate + '</div>' : '') +
+            (u.carOfficial ? '<div class="bar-seg" style="width:' + (u.carOfficial / maxHs * 100) + '%; background:var(--c4);" title="汽車(公務) ' + u.carOfficial + '台">' + u.carOfficial + '</div>' : '') +
+            (u.moto ? '<div class="bar-seg" style="width:' + (u.moto / maxHs * 100) + '%; background:var(--c2);" title="機車 ' + u.moto + '台">' + u.moto + '</div>' : '') +
+            (u.bike ? '<div class="bar-seg" style="width:' + (u.bike / maxHs * 100) + '%; background:var(--c3);" title="單車 ' + u.bike + '台">' + u.bike + '</div>' : '') +
           '</div>' +
           '<span class="muted mono" style="width:120px; text-align:right; flex-shrink:0;">' +
             '<strong style="color:var(--text);">' + u.totalVehicles + '台</strong>' + (detail.length ? ' (' + detail.join('/') + ')' : '') +
